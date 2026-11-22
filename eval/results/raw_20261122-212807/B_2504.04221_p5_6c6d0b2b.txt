@@ -1,0 +1,1 @@
+{"chart_type":"bar","key_values":[{"label":"Human performance (1000 dots)","value":5.5}],"trend":"Human performance consistently exceeds all model benchmarks across dot densities.","label":"Human observers outperform all tested vision models on the dot density task."}

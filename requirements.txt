@@ -15,7 +15,9 @@ python-jose[cryptography]
 
 # ---- Parsing & Imaging (Layer 6) ----
 pymupdf
+pymupdf4llm   # v3.0 KB 摄取：版式感知 markdown（多模态管线核心抽取层）
 pillow
+numpy         # KB 混合检索的向量相似度计算
 
 # ---- Data source ----
 arxiv
@@ -30,6 +32,9 @@ redis
 
 # ---- Async HTTP (替代阻塞式 requests) ----
 httpx
+
+# ---- Structured-output guard (v3.0 eval/RAG 共用) ----
+json-repair
 
 # ---- Tests ----
 pytest

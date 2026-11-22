@@ -1,15 +1,21 @@
-# Scholar Vision v2.0
-# 一键起 后端 API + Redis + 分析 worker。
+# Scholar Vision v3.0
+# 一键起 后端 API + Redis + 分析/摄取 worker。
 #
 # 用法：
 #   docker compose up --build          # 三个服务一起起
 #   浏览器访问 http://localhost:8000
 #   worker 日志：docker compose logs -f worker
 #
-# 文件共享说明（两进程架构的关键）：
-#   API 把上传的 PDF 写进 uploads/、worker 从这里读取并往 images/ 抽图，
-#   两个进程必须看到同一份文件系统 —— 所以下面用命名 volume 把 uploads/
-#   和 images/ 同时挂给 api 和 worker。改成多机部署时这两目录要换共享存储。
+# 文件共享说明（多进程架构的关键）：
+#   API 把上传的 PDF 写进 uploads/、worker 从这里读取并往 images/ 抽图；
+#   v3.0 起 worker 还会把知识库数据写进 SQLite —— 所有进程必须看到同一份
+#   数据库文件，所以下面用命名 volume 把 uploads/、images/、dbdata/ 同时
+#   挂给 api 和 worker。缺任何一个，轻则 worker 找不到文件，重则两边各自
+#   维护一份"平行宇宙"的数据库（这正是 v2.x 的现存 bug：worker 写入的
+#   PaperHistory 行 API 容器一直看不见）。
+#   DATABASE_URL 通过 environment 覆盖 .env，统一指向卷内路径；SQLite 已
+#   开启 WAL（database.py 的连接钩子），同主机本地驱动卷上的双进程读写
+#   锁语义可用。多机部署时这三份存储都要换共享方案（NAS/对象存储/PG）。
 #
 # 本机不想用 Docker 跑 Redis 时：直接 python -m uvicorn app.main:app 也能跑，
 # app/core/store.py 探测不到 Redis 会自动降级，任务退回 API 进程内执行。
@@ -43,11 +49,14 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       COOKIE_SECURE: "false"
+      # 四斜杠 = 容器内绝对路径；数据库落在共享卷，worker 写的行 API 可见
+      DATABASE_URL: sqlite:////app/dbdata/scholar_vision.db
     ports:
       - "8000:8000"
     volumes:
       - uploads-data:/app/uploads
       - images-data:/app/images
+      - db-data:/app/dbdata
 
   worker:
     build: .
@@ -61,12 +70,15 @@ services:
       - .env
     environment:
       REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: sqlite:////app/dbdata/scholar_vision.db
     volumes:
-      # 与 api 完全相同的两个共享卷 —— 缺一个 worker 就找不到上传的文件
+      # 三个共享卷一个都不能少：文件两份 + 数据库一份
       - uploads-data:/app/uploads
       - images-data:/app/images
+      - db-data:/app/dbdata
 
 volumes:
   redis-data:
   uploads-data:
   images-data:
+  db-data:

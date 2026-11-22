@@ -1,0 +1,1 @@
+{"chart_type":"heatmap","key_values":[{"label":"ELM","value":1},{"label":"Synthesizer (random Pad-50ba)","value":52}],"trend":"The heatmap shows varying performance ranks across different models and task combinations, with some models consistently achieving higher ranks.","column_3":"Advanced models tend to outperform simpler models across most task combinations."}

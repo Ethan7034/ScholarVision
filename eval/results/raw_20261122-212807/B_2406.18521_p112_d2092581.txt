@@ -1,0 +1,1 @@
+{"chart_type":"scatter","key_values":[{"label":"Serviced K users with meters < 5","value":12}],"trend":"The scatter plot shows spatial distribution of wireless network entities where Serviced K users (blue plus markers) are predominantly located at lower x-coordinate values.","conclusion":"There are exactly 12 Serviced K users which have meters value less than 5."}

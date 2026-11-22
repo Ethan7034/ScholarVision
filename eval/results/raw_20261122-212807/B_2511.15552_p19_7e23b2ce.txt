@@ -1,0 +1,6 @@
+{
+  "chart_type": "other",
+  "key_values": [],
+  "trend": "The image displays a static arrangement of 3D geometric shapes without any visible data axes or numerical scales.",
+  "conclusion": "This scene is a synthetic rendering rather than a quantitative chart, so no data-driven trend can be established."
+}

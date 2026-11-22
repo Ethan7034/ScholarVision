@@ -1,0 +1,11 @@
+{
+  "chart_type": "line",
+  "key_values": [
+    {
+      "label": "50th percentile weight at age 10 years",
+      "value": 32.4
+    }
+  ],
+  "trend": "Both stature and weight percentiles rise with age, with the steepest increases occurring during early adolescence.",
+  "conclusion": "The chart provides standardized growth references for girls aged 2 to 20 years, enabling clinicians to track stature and weight relative to population percentiles."
+}

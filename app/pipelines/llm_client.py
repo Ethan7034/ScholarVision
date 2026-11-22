@@ -147,6 +147,41 @@ async def analyze_chart_async(image_path: str, prompt: str = DEFAULT_PROMPT) -> 
         return {"ok": False, "content": None, "error": str(exc)}
 
 
+async def chat_completion(
+    prompt: str, timeout: float | None = None, temperature: float = 0.2
+) -> tuple[str | None, str | None]:
+    """Single-turn text completion on the shared client (KB answering path).
+
+    Returns (content, error). Kept as the public seam for non-chart callers
+    so /api/ask does not reach into this module's internals -- and the single
+    place future rate limiting wraps.
+    """
+    api_key = os.getenv("INTERN_API_KEY") or settings.INTERN_API_KEY
+    if not api_key:
+        return None, "INTERN_API_KEY 未配置"
+    payload = {
+        "model": MODEL_NAME,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": temperature,
+    }
+    try:
+        client = await _get_client()
+        resp = await client.post(
+            API_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json=payload,
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"].strip(), None
+    except httpx.TimeoutException:
+        return None, "timeout"
+    except httpx.HTTPStatusError as exc:
+        return None, f"模型服务返回 {exc.response.status_code}"
+    except Exception as exc:
+        return None, f"{type(exc).__name__}"
+
+
 # 保留同步入口给旧测试脚本使用，内部用 asyncio.run 包一层
 def analyze_chart(image_path: str, prompt: str = DEFAULT_PROMPT) -> str:
     result = asyncio.run(analyze_chart_async(image_path, prompt))

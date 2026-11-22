@@ -1,0 +1,11 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {
+      "label": "distinct_objects_on_table",
+      "value": 4
+    }
+  ],
+  "trend": "The scene is static with no variable progression over time.",
+  "conclusion": "The provided image is a robotics simulation environment rather than a scientific chart containing data trends."
+}

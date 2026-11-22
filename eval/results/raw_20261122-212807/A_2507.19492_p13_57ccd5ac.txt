@@ -1,0 +1,17 @@
+Based on the visual evidence provided in the image, here is the analysis. Please note that the image is not a statistical data chart, but rather a textual document (a prompt template).
+
+**1. Chart Type**
+The image is not a data visualization (such as a bar, line, or scatter chart). It is a **textual listing** (labeled "Listing 2") containing a **Natural Language Prompt Template**. In the context of computer science research, this represents an "instruction prompt" fed into a Large Language Model (LLM).
+
+**2. Key Data Trends (Instructional Components)**
+Since there are no numerical data points, we analyze the structural and logical trends of the text:
+*   **Dynamic Variable Injection:** The text contains placeholders enclosed in curly braces (e.g., `{combined_code}`, `{','.join(chart_types)}`, `{prev}`). This indicates that the prompt is part of an automated pipeline where specific variables are programmatically inserted before the prompt is sent to the AI.
+*   **Constraint Density:** The prompt is highly constrained. It dictates specific actions (choose a new chart type, choose a new library), formatting rules (include a specific comment at the top), and negative constraints (do not repeat previous chart types).
+*   **Output Standardization:** The prompt enforces a strict output format ("valid Python," "enclosed in triple backticks," "save the chart to a file"). This suggests the output is intended for automated parsing and execution rather than human reading.
+*   **Diversity Enforcement:** The instruction to "generate a completely new version... with diverse modifications" and the prohibition against repeating chart types indicate a goal of maximizing variance in the generated output.
+
+**3. Academic Conclusion**
+This image illustrates a methodology for **Code Augmentation** and **LLM Evaluation**.
+*   **Purpose:** The prompt is designed to test or utilize the **Codestral-22B-v0.1** model (a coding-focused LLM). Its goal is to force the model to refactor existing code into new variations.
+*   **Research Implication:** By requiring the model to switch between different plotting libraries and chart types while maintaining executability, the researchers are likely benchmarking the model's **versatility**, **API knowledge**, and **instruction-following capability**.
+*   **Methodology:** This approach allows for the automatic generation of a large, diverse dataset of Python visualization scripts, which can be used to train other models or to stress-test the robustness of the Codestral model across different Python libraries (e.g., Matplotlib, Seaborn, Plotly).

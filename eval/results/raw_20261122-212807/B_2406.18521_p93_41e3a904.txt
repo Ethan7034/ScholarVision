@@ -1,0 +1,1 @@
+{"chart_type":"bar","key_values":[{"label":"Fashion-MNIST highest accuracy","value":94.0}],"trend":"The bar charts compare model accuracy across multiple datasets with varying numbers of tasks.","conclusion":"The highest accuracy obtained on the Fashion-MNIST dataset across all plots is 94.0."}

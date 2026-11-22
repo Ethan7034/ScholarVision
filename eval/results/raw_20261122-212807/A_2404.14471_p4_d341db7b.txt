@@ -1,0 +1,31 @@
+Based on the provided image, here is the analysis:
+
+**1. Chart Type**
+This is a **system architecture schematic** (specifically, a neural network framework diagram) typical of computer vision and natural language processing research papers. It is divided into three distinct panels:
+*   **(a) Overview of the Prompt-Guided Multimodal Interaction Paradigm:** The main workflow diagram showing data flow from input to output.
+*   **(b) Tri-Token Attention Mask:** A matrix visualization representing attention mechanisms between different modalities.
+*   **(c) Learnable Template:** A structural diagram showing the composition of tokens fed into a decoder.
+
+**2. Key Data Trends & Structural Components**
+The diagram illustrates a multimodal framework designed to process video and generate text and scores. Key components include:
+
+*   **Dual-Stream Encoding (Panel a):**
+    *   **Video Stream:** An "Input Video" is processed by a "Video Encoder" to create "Video Embs" (Embeddings) with dimensions $(B, 784, 512)$.
+    *   **Prompt Stream:** A "K-cls Prompt Set" (categorized by time intervals like 00-21, 21-34) is processed by a "Text Encoder" to create "K-cls Embs" $(B, n_{emb}, 512)$.
+*   **Interaction Mechanisms:**
+    *   **Context-Aware Prompt Learning:** Uses a Transformer architecture (utilizing Query $Q$, Key $K$, Value $V$) to refine prompt embeddings ($E_P \rightarrow E'_P$).
+    *   **Score-Guided Tokens Learning:** Uses a "Score-Aware Transformer" to refine video embeddings ($E_V \rightarrow E'_V$), suggesting that scoring information influences the visual feature representation.
+*   **Multimodal-Aware Text Generator:** The refined embeddings are fed into a "Text Decoder."
+    *   **Outputs:** The system generates a descriptive paragraph (e.g., "The athlete takes an inward rotation...") and specific predictions: a score ("97.2") and an action duration/type ("3.5 s.s.").
+*   **Attention Structure (Panel b):** The "Tri-Token Attention Mask" shows how the model handles interactions between "Words," "Temp" (Temporal), and "Video" tokens. It indicates a sparse masking strategy, likely to reduce computational cost or enforce specific structural constraints during attention calculation.
+*   **Token Composition (Panel c):** The "Learnable Template" reveals a hybrid approach for the Text Decoder input, utilizing both "Fixed Tokens" (static structure) and "Learnable Tokens" (colored blocks representing Words, Temp, and Video data).
+
+**3. Academic Conclusion**
+The diagram proposes a novel **Prompt-Guided Multimodal Interaction Paradigm** for fine-grained video understanding, likely applied to sports analysis (given the "athlete" text and scoring output).
+
+The academic contributions implied by the architecture are:
+1.  **Integration of Quantitative and Qualitative Tasks:** By using "Score-Guided Tokens Learning," the model suggests that regression tasks (predicting a score of 97.2) can enhance generative tasks (writing commentary), creating a mutually beneficial representation.
+2.  **Contextual Prompting:** The use of a "K-cls Prompt Set" implies the model leverages class-specific or temporal-specific priors to guide the text generation, rather than relying solely on raw visual features.
+3.  **Structured Attention:** The "Tri-Token Attention Mask" and "Learnable Template" indicate a method to strictly control how modalities (video, time, text) interact, preventing noise and ensuring the decoder attends to the relevant features (e.g., specific video frames corresponding to specific words).
+
+In summary, this architecture aims to solve the challenge of generating coherent, context-aware commentary and accurate scoring from video inputs by tightly coupling prompt learning, score guidance, and structured multimodal attention.

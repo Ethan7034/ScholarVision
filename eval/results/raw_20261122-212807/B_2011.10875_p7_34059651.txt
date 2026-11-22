@@ -1,0 +1,11 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {
+      "label": "video_frame_id",
+      "value": 5
+    }
+  ],
+  "trend": "The image features a subject holding a wine glass highlighted by overlapping green and magenta bounding boxes.",
+  "conclusion": "This visual represents a single annotated frame from a video sequence, likely intended for computer vision analysis such as object detection or tracking."
+}

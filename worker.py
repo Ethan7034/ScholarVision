@@ -43,9 +43,10 @@ POP_TIMEOUT = 5  # 阻塞出队秒数，也是停止检查的心跳间隔
 
 
 async def _run_one(payload: str, sem: asyncio.Semaphore) -> None:
-    """Run one job; ack/cancel policy lives in execute_job_from_payload."""
+    """Run one job of any kind (analysis/ingest dispatch inside task_manager);
+    ack/cancel policy lives in execute_*_from_payload."""
     try:
-        await task_manager.execute_job_from_payload(payload)
+        await task_manager.execute_payload(payload)
     except asyncio.CancelledError:
         logger.warning("任务被中断；未确认出队，重启 worker 时由 processing 回收重跑")
         raise

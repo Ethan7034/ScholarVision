@@ -1,0 +1,11 @@
+{
+  "chart_type": "bar",
+  "key_values": [
+    {"label": "USA GDP", "value": 21},
+    {"label": "France GDP", "value": 2.9},
+    {"label": "USA Unemployment", "value": 3.5},
+    {"label": "France Unemployment", "value": 6.5}
+  ],
+  "trend": "The stacked bar chart demonstrates that countries with higher GDP exhibit lower unemployment rates.",
+  "conclusion": "There is an inverse correlation between GDP and unemployment rate among the four surveyed countries in 2021."
+}

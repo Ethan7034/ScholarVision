@@ -1,0 +1,1 @@
+{"chart_type":"line","key_values":[{"label":"omega t_C (third intersection)","value":8}],"trend":"All curves intersect for the third time at omega t_C = 8","conclusion":"The labeled omega t_C value around which all curves intersect for the third time is 8."}

@@ -1,0 +1,1 @@
+{"chart_type":"line","key_values":[{"label":"Synergy Lv3 at 3B parameters","value":28},{"label":"Synergy Lv1 at 72B parameters","value":76}],"trend":"Accuracy generally increases with model size across all synergy levels.","结论":"Scaling model parameters improves synergy capabilities, but may not be sufficient alone to overcome certain limitations."}

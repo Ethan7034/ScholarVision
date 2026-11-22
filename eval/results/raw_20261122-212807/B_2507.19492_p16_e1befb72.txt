@@ -1,0 +1,9 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {"label": "Constraint Count", "value": 6},
+    {"label": "Minimum Valid Pairs", "value": 10}
+  ],
+  "trend": "The document presents a numbered list of six constraints governing the QA generation process.",
+  "conclusion": "This prompt specification ensures high-quality, visually grounded question-answer pair creation for chart analysis tasks."
+}

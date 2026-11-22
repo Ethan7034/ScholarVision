@@ -1,0 +1,11 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {"label": "SCORE", "value": 353},
+    {"label": "TIMER", "value": 98.4},
+    {"label": "ARROWS", "value": 15},
+    {"label": "WIND", "value": 0.9}
+  ],
+  "trend": "The interface displays static simulation metrics rather than an evolving data trend.",
+  "conclusion": "The current state reflects a score of 353 with ample arrows and time remaining under low wind conditions."
+}

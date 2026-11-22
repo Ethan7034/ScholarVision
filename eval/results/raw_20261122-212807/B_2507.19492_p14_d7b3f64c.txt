@@ -1,0 +1,1 @@
+{"chart_type":"other","key_values":[],"trend":"The document displays a prompt structure with code examples rather than a data visualization.","conclusion":"This image is a textual listing of a chart summarization prompt with in-context examples, not a quantitative chart, so no data trends or values can be extracted."}

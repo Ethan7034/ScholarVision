@@ -1,0 +1,18 @@
+Based on the provided chart, here is the analysis:
+
+**1. Chart Type**
+This is a **scatter plot** visualizing the relationship between two continuous variables: **Cost per trial (USD)** on the x-axis and **Score (pass@1)** on the y-axis. It includes a **Pareto frontier** (dashed line) to indicate efficiency boundaries. Each data point represents a specific Large Language Model (LLM) configuration, differentiated by color and size.
+
+**2. Key Data Trends**
+*   **Positive but Noisy Correlation:** Generally, as cost increases, performance (pass@1) tends to increase, but the correlation is weak. There is significant variance; for example, at the ~$0.05 price point, scores range from roughly 10% (Grok 4.3) to nearly 40% (GPT 5.6 Sol).
+*   **The "Sweet Spot" (Top-Left Cluster):** The most efficient models are clustered in the upper-left quadrant. Models like **GPT 5.6 Sol**, **Gemini 3.5 Flash**, and **Claude Fable 5** achieve high scores (35–40%) at a very low cost (under $0.10).
+*   **The Pareto Frontier:** The dashed line connects the most efficient models, starting from low-cost/low-score models (Inkling, Mistral Large 3) up to **GPT 5.6 Sol (Max)**. Any model below this line is technically "dominated" (i.e., there is another model that offers either a higher score for the same cost or the same score for a lower cost).
+*   **High-Cost Inefficiency:** **Claude Opus 5 (Adaptive/Max)** is a significant outlier on the far right. It has the highest cost per trial (~$0.63) but achieves a score (~32%) that is lower than several models costing 10 times less (e.g., GPT 5.6 Sol).
+*   **Performance Ceiling:** The highest absolute score is achieved by **GPT 5.6 Sol (Max)** at approximately 45%, costing roughly $0.28.
+
+**3. Academic Conclusion**
+The chart demonstrates that for expert-written chart reasoning tasks ("Cartography"), **cost is a poor proxy for capability.**
+
+*   **Diminishing Returns:** There is evidence of severe diminishing returns at the high end of the pricing spectrum. The "Max" or "Adaptive/Max" variants of Claude (specifically Opus 5) incur massive cost penalties without yielding proportional accuracy gains compared to the Pareto frontier.
+*   **Architectural Efficiency:** Models labeled "Flash" or "Sol" (likely indicating distilled or optimized architectures) dominate the efficiency frontier. This suggests that for visual/chart reasoning, specialized architectural optimizations outperform raw model scale (which usually correlates with higher cost).
+*   **Strategic Implication:** Practitioners deploying chart-analysis tools should avoid defaulting to the most expensive "Max" tier models. Instead, selection should be based on the Pareto frontier, favoring models like **GPT 5.6 Sol** or **Gemini 3.5 Flash**, which offer near-peak performance at a fraction of the operational cost.

@@ -1,0 +1,9 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {"label": "Listing Number", "value": 2},
+    {"label": "Model Parameter Count", "value": 22}
+  ],
+  "trend": "The image contains textual instructions for code generation rather than visual data trends.",
+  "conclusion": "This figure represents a prompt engineering template used for evaluating code augmentation capabilities in large language models."
+}

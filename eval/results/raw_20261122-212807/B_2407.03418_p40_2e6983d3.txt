@@ -1,0 +1,1 @@
+{"chart_type":"other","key_values":[],"trend":"The figure presents four multimodal benchmark examples (UI, radiology, entomology, geography) comparing model outputs against ground truth.","conclusion":"This composite figure illustrates qualitative performance differences across GPT-4V, Gemini, and InstructBLIP on diverse visual reasoning tasks."}

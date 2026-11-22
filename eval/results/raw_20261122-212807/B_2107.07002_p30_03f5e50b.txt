@@ -1,0 +1,12 @@
+{
+  "chart_type": "bar",
+  "key_values": [
+    {"label": "COPA", "value": 0.9},
+    {"label": "RTE", "value": 0.72},
+    {"label": "BoolQ", "value": 0.7},
+    {"label": "CB", "value": 0.65},
+    {"label": "WiC", "value": 0.63}
+  ],
+  "trend": "Kendall Rank Correlation varies substantially across tasks, peaking at COPA (~0.9) and reaching its minimum at WSC (~0.45).",
+  "conclusion": "The measured correlation is highly task-dependent, with COPA and RTE showing the strongest rank agreement while WSC and MultiRC show the weakest."
+}

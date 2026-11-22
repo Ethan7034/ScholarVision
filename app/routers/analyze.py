@@ -16,6 +16,7 @@ import hashlib
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 
 from app.core.config import settings
+from app.core.limiter import analyze_gate, breaker
 from app.core.logging import logger
 from app.core.security import get_current_user
 from app.models.schemas import TaskSubmitResponse
@@ -61,7 +62,18 @@ async def analyze_paper(
             result=cached,
         )
 
-    # 2. 未命中：入队后台执行
+    # 2. 未命中：先过配额，再入队后台执行
+    # 顺序刻意在缓存短路之后 —— 缓存命中不消耗模型调用，也就不该扣用户配额。
+    allowed, retry_after = await analyze_gate.check(current_user.username)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="分析配额已用完，请稍后再试",
+            headers={"Retry-After": str(retry_after)},
+        )
+    if not await breaker.available():
+        raise HTTPException(status_code=503, detail="模型服务限流冷却中，请稍后再试")
+
     task_info = await submit_analysis_task(
         file_hash, file_content, file.filename, user_id=current_user.id
     )

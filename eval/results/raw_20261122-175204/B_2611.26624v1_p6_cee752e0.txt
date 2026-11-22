@@ -1,0 +1,11 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {"label": "SCORE", "value": 353},
+    {"label": "TIMER", "value": 98.4},
+    {"label": "WIND", "value": 0.9},
+    {"label": "ARROWS", "value": 15}
+  ],
+  "trend": "The interface displays a cumulative score of 353 achieved with 15 arrows remaining and 98.4 seconds elapsed.",
+  "conclusion": "Real-time environmental telemetry such as wind speed is integrated with performance metrics to guide user aiming behavior."
+}

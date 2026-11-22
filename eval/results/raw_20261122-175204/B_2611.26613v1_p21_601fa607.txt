@@ -1,0 +1,1 @@
+{"chart_type":"schematic","key_values":[],"trend":"The image presents a qualitative annotation interface rather than a quantitative chart, so no numerical trend is present.","conclusion":"This figure depicts a human annotation dashboard for evaluating robotic manipulation failures, not a data-driven plot suitable for quantitative trend analysis."}

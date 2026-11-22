@@ -206,6 +206,51 @@ async def execute_job_from_payload(payload: str) -> None:
             await store.queue_ack(settings.PROCESSING_LIST, payload)
 
 
+async def execute_ingest(sha256: str, pdf_path: str, source_url: str = "") -> None:
+    """Knowledge-base ingestion body (worker-side only).
+
+    Ingest failures are logged, never raised into the queue loop: a broken
+    PDF must not poison the analysis worker. The kb_paper row keeps the
+    outcome (status=error + error text) for scripts/reindex.py to retry.
+    """
+    from app.services.kb import ingest_pdf
+
+    try:
+        await ingest_pdf(pdf_path, source_url=source_url)
+    except Exception as exc:
+        logger.error(f"[Ingest {sha256[:8]}] failed: {type(exc).__name__} - {exc}")
+
+
+async def execute_ingest_from_payload(payload: str) -> None:
+    """Queue entry for one ingest job; same ack contract as analysis."""
+    spec = json.loads(payload)
+    cancelled = False
+    try:
+        await execute_ingest(
+            spec.get("sha256", spec.get("job_id", "?")),
+            spec["pdf_path"],
+            spec.get("source_url", ""),
+        )
+    except asyncio.CancelledError:
+        cancelled = True
+        raise
+    finally:
+        if not cancelled:
+            await store.queue_ack(settings.PROCESSING_LIST, payload)
+
+
+async def execute_payload(payload: str) -> None:
+    """Dispatch one processing-list item by its kind field."""
+    try:
+        kind = json.loads(payload).get("kind", "analyze")
+    except Exception:
+        kind = "analyze"
+    if kind == "ingest":
+        await execute_ingest_from_payload(payload)
+    else:
+        await execute_job_from_payload(payload)
+
+
 # ----------------------------------------------------------------------
 # Submission side (called from the API process)
 # ----------------------------------------------------------------------

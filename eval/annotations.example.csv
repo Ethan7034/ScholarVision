@@ -1,0 +1,5 @@
+﻿id,image,page,chart_type,key_values,conclusion,prefill_caption,page_candidates
+ex01,eval/charts/corpusA_page2_img1.png,2,line,72.4|93.8,accuracy improves with training,,72.4|93.8|2024
+ex02,eval/charts/corpusA_page5_img2.png,5,bar,41.2|38.7|12.5,baseline outperforms on low data,,41.2|38.7|12.5|0.5
+ex03,eval/charts/corpusB_page3_img1.png,3,heatmap,0.86|0.42,attention concentrates on head 3,,0.86|0.42|1024
+ex04,eval/charts/corpusB_page7_img1.png,7,schematic,,model stacks encoder then decoder,,2017|512

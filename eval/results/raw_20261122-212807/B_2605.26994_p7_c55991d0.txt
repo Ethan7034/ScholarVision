@@ -1,0 +1,10 @@
+{
+  "chart_type": "other",
+  "key_values": [
+    {"label": "Net Output", "value": 428},
+    {"label": "Available Storage", "value": 81},
+    {"label": "Open Field Actions", "value": 7}
+  ],
+  "trend": "The dashboard displays real-time operational metrics for a renewable energy station, showing net output, storage levels, and field action counts.",
+  "conclusion": "This interface serves as a supervisory control overview for renewable energy operations, aggregating key performance indicators like output capacity and storage readiness."
+}

@@ -24,8 +24,8 @@ from app.core.logging import setup_logging
 from app.core.security import get_current_user
 from app.core.store import store
 from app.pipelines import llm_client
-from app.routers import analyze, auth, search
-from app.services import task_manager
+from app.routers import analyze, ask, auth, search
+from app.services import embeddings, task_manager
 from fastapi.staticfiles import StaticFiles
 
 setup_logging()
@@ -42,6 +42,7 @@ async def lifespan(app: FastAPI):
     # 关闭时优雅收尾：先停在途任务，再关连接池
     await task_manager.shutdown_tasks()
     await llm_client.shutdown_client()
+    await embeddings.shutdown_client()
 
 
 app = FastAPI(
@@ -57,6 +58,7 @@ app.add_middleware(SessionGuardMiddleware)
 app.include_router(analyze.router, prefix="/api", tags=["Analysis"])
 app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 app.include_router(search.router, prefix="/api", tags=["Search"])
+app.include_router(ask.router, prefix="/api", tags=["Ask"])
 
 
 @app.get("/api/health")

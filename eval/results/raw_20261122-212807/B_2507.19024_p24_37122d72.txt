@@ -1,0 +1,1 @@
+{"chart_type":"schematic","key_values":[],"trend":"The diagram compares three distinct hallucination detection methodologies rather than showing a quantitative trend.","conclusion":"The figure illustrates three methodological approaches—detector-based, caption-based, and VQA-based—for identifying hallucinations in multimodal AI systems."}

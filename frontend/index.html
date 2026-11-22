@@ -157,6 +157,7 @@
         <div class="flex justify-center mb-6 sm:mb-8 gap-4">
             <button id="tab-upload" onclick="switchTab('upload')" class="text-cyan-400 border-b-2 border-cyan-400 pb-1 font-mono text-sm sm:text-base transition">ANALYZE_PDF</button>
             <button id="tab-search" onclick="switchTab('search')" class="text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition">SEARCH_ARXIV</button>
+            <button id="tab-ask" onclick="switchTab('ask')" class="text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition">ASK_KB</button>
         </div>
 
         <!-- ================= 模块 1: PDF 解析 ================= -->
@@ -195,6 +196,22 @@
                     <button onclick="searchArxiv()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-3 rounded-lg transition">Search</button>
                 </div>
                 <div id="search-results" class="text-left space-y-4 max-h-[500px] overflow-y-auto pr-2"></div>
+            </div>
+        </div>
+
+        <!-- ================= 模块 3: 知识库问答 (v3.0) ================= -->
+        <div id="module-ask" class="hidden">
+            <div class="glass-panel rounded-2xl p-6 sm:p-10 text-center">
+                <h3 class="text-xl font-bold text-white mb-2">Ask Your Paper Corpus</h3>
+                <p class="text-slate-500 font-mono text-xs mb-6">grounded in ingested papers via scripts/reindex.py · answers cite [n] sources</p>
+                <div class="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto mb-6">
+                    <input type="text" id="ask-input" placeholder="e.g. How does multi-head attention work?" class="flex-1 bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-cyan-400">
+                    <button id="ask-btn" onclick="askKb()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold px-6 py-3 rounded-lg transition">Ask</button>
+                </div>
+                <div id="ask-degraded" class="hidden text-yellow-400 font-mono text-xs mb-4"></div>
+                <div id="ask-status" class="hidden text-cyan-400 font-mono text-sm mb-4 animate-pulse"></div>
+                <div id="ask-answer" class="markdown-body typewriter-cursor text-left text-sm sm:text-base mb-6"></div>
+                <div id="ask-sources" class="text-left space-y-3"></div>
             </div>
         </div>
 
@@ -400,17 +417,19 @@
         const moduleUpload = document.getElementById('module-upload');
         const moduleSearch = document.getElementById('module-search');
 
+        // TABS 注册表：加新 tab 只改这里 + HTML，切换逻辑零硬编码
+        const TABS = {
+            upload: { tab: 'tab-upload', module: 'module-upload' },
+            search: { tab: 'tab-search', module: 'module-search' },
+            ask: { tab: 'tab-ask', module: 'module-ask' },
+        };
+        const TAB_ACTIVE = "text-cyan-400 border-b-2 border-cyan-400 pb-1 font-mono text-sm sm:text-base transition";
+        const TAB_IDLE = "text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition";
+
         function switchTab(mode) {
-            if (mode === 'upload') {
-                tabUpload.className = "text-cyan-400 border-b-2 border-cyan-400 pb-1 font-mono text-sm sm:text-base transition";
-                tabSearch.className = "text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition";
-                moduleUpload.classList.remove('hidden');
-                moduleSearch.classList.add('hidden');
-            } else {
-                tabSearch.className = "text-cyan-400 border-b-2 border-cyan-400 pb-1 font-mono text-sm sm:text-base transition";
-                tabUpload.className = "text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition";
-                moduleSearch.classList.remove('hidden');
-                moduleUpload.classList.add('hidden');
+            for (const [key, cfg] of Object.entries(TABS)) {
+                document.getElementById(cfg.tab).className = key === mode ? TAB_ACTIVE : TAB_IDLE;
+                document.getElementById(cfg.module).classList.toggle('hidden', key !== mode);
             }
         }
 
@@ -449,7 +468,7 @@
             uploadZone.classList.add('hidden');
             loadingZone.classList.remove('hidden');
             terminalLog.innerHTML = '';
-            document.getElementById('module-search').classList.add('hidden');
+            switchTab('upload');   // hide every other module via the registry
             appendLog('[SYS] Submitting job to pipeline...');
 
             const formData = new FormData();
@@ -542,10 +561,7 @@
             loadingZone.classList.add('hidden');
             resultZone.classList.add('hidden');
             aiOutput.innerHTML = '';
-            document.getElementById('module-upload').classList.remove('hidden');
-            document.getElementById('module-search').classList.add('hidden');
-            tabUpload.className = "text-cyan-400 border-b-2 border-cyan-400 pb-1 font-mono text-sm sm:text-base transition";
-            tabSearch.className = "text-slate-500 hover:text-slate-300 pb-1 font-mono text-sm sm:text-base transition";
+            switchTab('upload');   // module/tab visibility comes from the registry
         }
 
         function typeWriter(htmlString, targetElement, speed) {
@@ -619,6 +635,69 @@
                 resultsDiv.innerHTML = '<div class="text-red-400 font-mono">Error searching arXiv.</div>';
             }
         }
+
+        // ================= 4b. v3.0 知识库问答 =================
+        async function askKb() {
+            const input = document.getElementById('ask-input');
+            const btn = document.getElementById('ask-btn');
+            const statusEl = document.getElementById('ask-status');
+            const answerEl = document.getElementById('ask-answer');
+            const sourcesEl = document.getElementById('ask-sources');
+            const degradedEl = document.getElementById('ask-degraded');
+            const question = input.value.trim();
+            if (!question || question.length < 3) return;
+
+            btn.disabled = true;
+            answerEl.innerHTML = '';
+            sourcesEl.innerHTML = '';
+            degradedEl.classList.add('hidden');
+            statusEl.classList.remove('hidden');
+            statusEl.innerText = 'RETRIEVING + SYNTHESIZING...';
+
+            try {
+                const res = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                });
+                statusEl.classList.add('hidden');
+                if (res.status === 401) return; // global 401 handler pops the modal
+
+                const data = await res.json();
+                if (!res.ok) {
+                    answerEl.innerHTML = `<p class="text-red-400 font-mono text-sm">${escapeHtml(data.detail || 'Ask failed')}</p>`;
+                    return;
+                }
+
+                if (data.degraded) {
+                    degradedEl.classList.remove('hidden');
+                    degradedEl.innerText = '⚠ retrieval degraded: ' + data.degraded;
+                }
+                if (window.innerWidth < 768) {
+                    answerEl.innerHTML = marked.parse(data.answer);
+                } else {
+                    typeWriter(marked.parse(data.answer), answerEl, 10);
+                }
+                (data.chunks || []).forEach((c, i) => {
+                    const card = document.createElement('details');
+                    card.className = 'glass-panel rounded-lg p-3';
+                    card.innerHTML = `
+                        <summary class="cursor-pointer text-cyan-400 font-mono text-xs">
+                            [${i + 1}] ${escapeHtml(c.title)}${c.section ? ' · ' + escapeHtml(c.section) : ''}${c.page ? ' · p.' + c.page : ''}
+                        </summary>
+                        <p class="text-slate-400 text-xs mt-2 leading-relaxed">${escapeHtml(c.text)}</p>`;
+                    sourcesEl.appendChild(card);
+                });
+            } catch (e) {
+                statusEl.classList.add('hidden');
+                answerEl.innerHTML = '<p class="text-red-400 font-mono text-sm">Network error.</p>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        document.getElementById('ask-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') askKb();
+        });
 
         // ================= 5. 双态登录/注册逻辑 =================
         let isLoginMode = true; 

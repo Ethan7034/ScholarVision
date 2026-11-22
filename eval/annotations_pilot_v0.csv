@@ -1,0 +1,26 @@
+id,image,page,chart_type,key_values,conclusion,prefill_caption,page_candidates
+2611.26565v1_p1_7f1db5d5,eval/charts/2611.26565v1_p1_7f1db5d5.png,1,pie,39.2|31.8|29.0,,,456|35|100|143|2611.27|19|2026
+2611.26565v1_p3_209d4309,eval/charts/2611.26565v1_p3_209d4309.png,3,pie,39.2|31.8|29.0,,,36|59|42|52|33|46|48|58|55|35357|143.2|107|37|20|100
+2611.26565v1_p4_41a35cb1,eval/charts/2611.26565v1_p4_41a35cb1.png,4,other,,,,85|100|14|64|20|180|15
+2611.26599v1_p5_149a1fed,eval/charts/2611.26599v1_p5_149a1fed.png,5,heatmap,,,,512|100|96|25|20|26|27|28|23|29|30|16|31
+2611.26599v1_p7_845434cd,eval/charts/2611.26599v1_p7_845434cd.png,7,other,,,,18|34|35|36|100|200|300|400|500|384|1024|4096|12|160|19|29
+2611.26613v1_p4_92196340,eval/charts/2611.26613v1_p4_92196340.png,4,other,,,,400|36|47
+2611.26613v1_p7_e06ed134,eval/charts/2611.26613v1_p7_e06ed134.png,7,other,,,,50|100|91|90|29.6|35.7|59.1|63.7|68.2|20|30|25.7|18.8|10.2|13.6|12|400|11
+2611.26613v1_p21_601fa607,eval/charts/2611.26613v1_p21_601fa607.png,21,other,,,"Figure 11. **Annotation interface.** The annotator judges one action at a time from the task instruction, the local intent and synchronized frames of all camera views.",35|29|20|944|70|14|1012|82|1272|65|18|1703|64|27|626|41|30|174|62|11|16|665|25|50|28|12|71|17|66|53|58|31|26|89|54|22|52|60|21|13
+2611.26615v1_p1_97b4293f,eval/charts/2611.26615v1_p1_97b4293f.png,1,other,,,,960|1664|12|480|832|18|20|2611.27|19|2026
+2611.26615v1_p6_dccaf768,eval/charts/2611.26615v1_p6_dccaf768.png,6,other,,,"Figure 3. **Native world prediction.** Initial observations, camera trajectories, and generated frames from HY-World 1.5, LingBot-World 2.0, Matrix-Game 3.5, and our WM role.",480|832|960|1664|28|20|18|35|12|23|81.6
+2611.26615v1_p8_ec3f7b14,eval/charts/2611.26615v1_p8_ec3f7b14.png,8,other,,,Figure 5. **Qualitative self-cascade results.** Paired LR/HR outputs with camera controls; orange insets show matched regions.,400|30|600|29|700|25|800|16|56.7657|58.9656|25.334|26.2409|26.7|53.3|12|10.28|19.16|45.42|35.84|10.77|11.94
+2611.26617v1_p1_9549196b,eval/charts/2611.26617v1_p1_9549196b.png,1,other,,,,12|32|11|16|17|18|2611.27|19|2026
+2611.26617v1_p4_8b466861,eval/charts/2611.26617v1_p4_8b466861.png,4,other,,,Figure 3 _|_ **Action-aware response in a pretrained video DiT.** Cross-attention follows the active hands and manipulated regions as the interaction changes.,31|70|35|71|58|60|63|72|61
+2611.26617v1_p5_997b4c3b,eval/charts/2611.26617v1_p5_997b4c3b.png,5,other,,,,32|20|22|25|23|27|35
+2611.26619v1_p1_daed2591,eval/charts/2611.26619v1_p1_daed2591.png,1,other,,,,300|200|50|20|2026|2025|2024|64|100|900|2022|2023|2611.27|19
+2611.26619v1_p4_daed2591,eval/charts/2611.26619v1_p4_daed2591.png,4,other,,,,2024|2023|2026|25|8063|94|29
+2611.26619v1_p6_daed2591,eval/charts/2611.26619v1_p6_daed2591.png,6,other,,,,2026
+2611.26624v1_p4_9f624d59,eval/charts/2611.26624v1_p4_9f624d59.png,4,other,,,,
+2611.26624v1_p6_cee752e0,eval/charts/2611.26624v1_p6_cee752e0.png,6,other,,,Figure 2: Screenshots of the 10 initial games used in the experiments. The top row shows the 2D recreations and the bottom row shows the prompt-generated 3D games.,200|1000|50|20|60|2026
+2611.26627v1_p1_feaeb568,eval/charts/2611.26627v1_p1_feaeb568.png,1,other,,,,34|65|18.8|90|-32|14|37|71|73|19|23|26|41|66|69|13|63|22|2611.27|2026
+2611.26627v1_p2_b51b1e5e,eval/charts/2611.26627v1_p2_b51b1e5e.png,2,other,,,,188|65|18.8|-32|90|37|531
+2611.26627v1_p4_c11c95e4,eval/charts/2611.26627v1_p4_c11c95e4.png,4,other,,,,22|288768|-32|37|512|768|1024|20|11|49|58|17|100|70|71|66|18|63|42|41|38
+2611.26629v1_p1_2339917d,eval/charts/2611.26629v1_p1_2339917d.png,1,other,,,,2611.27|19|2026
+2611.26629v1_p4_d48dcf7a,eval/charts/2611.26629v1_p4_d48dcf7a.png,4,other,,,,
+2611.26629v1_p5_8bda0ff5,eval/charts/2611.26629v1_p5_8bda0ff5.png,5,other,,,,

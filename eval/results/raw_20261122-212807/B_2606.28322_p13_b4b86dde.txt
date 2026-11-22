@@ -1,0 +1,9 @@
+{
+  "chart_type": "bar",
+  "key_values": [
+    {"label": "Mean rubrics per image", "value": 10.33},
+    {"label": "Must-Right peak density", "value": 1.5}
+  ],
+  "trend": "The distribution of total rubrics per image centers around a mean of 10.33, with Must-Right items peaking sharply at lower rubric counts while Easy-Wrong items spread toward higher counts.",
+  "conclusion": "Easy-Wrong rubrics tend to have higher counts per image compared to Must-Right rubrics, which are concentrated at lower values."
+}
