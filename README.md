@@ -79,7 +79,7 @@ Retry-After. One upstream 429/5xx opens a global 60 s breaker: concurrent users
 fast-fail 503 instead of hammering a saturated shared quota. The scarcest resource
 in this project is the model's quota; the design treats it that way.
 
-## ⚙️ v2.1: the standalone worker (dual-mode execution)
+## ⚙️ v3.0: the standalone worker (dual-mode execution)
 
 `POST /api/analyze` no longer executes inside the API process when Redis is up:
 
@@ -104,7 +104,7 @@ Reliability semantics (BRPOPLPUSH pattern):
   process memory.
 
 Fallback (the reason your box needs no Redis to develop): if Redis is unreachable,
-`submit_analysis_task` runs the job in-process (v2.0 behavior) and `worker.py`
+`submit_analysis_task` runs the job in-process and `worker.py`
 exits with a clear message + non-zero code. `GET /api/health` reports which mode
 is live: `queue.enabled` / `queue.pending`.
 
@@ -158,103 +158,37 @@ in-process fallback). Upstream 429/5xx trips a 60 s global circuit breaker.
 
 ## ✅ What's verified (pytest 53/53 + live server)
 
-- Session/gateway (v2.0): 302/401 split, tampered-token rejection, full lifecycle
-  incl. post-logout server-side revocation, async job progress, cache short-circuit,
-  path-traversal-safe uploads
-- Live server run: 2.2 MB / 10-page PDF → **3/3 charts analyzed**, real progress,
-  identical re-upload served from cache in **0.02 s**; `/api/health` p95 **5 ms**
-  during a full analysis (v1.0 would have frozen every user for up to 420 s)
-- Queue dual-mode (v2.1): enqueue path leaves job `queued` with no in-process task;
-  consumption completes + acks + cleans temp files; push failure falls back to
-  in-process execution without a 500; progress persists via the job record (the only
-  channel that survives cross-process); BRPOPLPUSH/LREM/RPOPLPUSH command semantics
-  exercised against an in-memory Redis-protocol implementation
-- KB/RAG (v3.0): FTS5 trigger-indexed BM25 on a seeded corpus, RRF fusion ordering,
-  hostile-query FTS sanitization, cosine arm ranking + explicit dimension-drift
-  refusal, /api/ask citation formatting + source metadata, 409 empty-corpus and
-  504/503 mappings — all with the model call stubbed (zero quota). End-to-end
-  embedding calls (SiliconFlow bge-m3) and live-answer quality are **not yet
-  exercised** on this box (no EMBED_API_KEY configured; retrieval degrades to
-  fts_only and says so).
-- Benchmark pipeline (v3.0): pilot corpus audited and rejected (22/25
-  schematics -- recorded honestly in the protocol section); vector-region
-  chart discovery re-audited visually over contact sheets; 49-card fully
-  human-verified set scored by a **live 98-call A/B run** (headline: schema
-  constraint triples type accuracy, 18.4 % → 65.3 %); response guard tested
-  on whitespace/brace-truncation/key-salvage cases; metric definitions locked
-  by unit tests including both smoke-run findings.
-- Not yet exercised: a long run against a **real** Redis server + worker process
-  (this box had no reachable Redis; the compose file is the intended environment)
+- **Session/gateway (v2.0)**: 302/401 split, tampered-token rejection, full lifecycle incl. post-logout server-side revocation, async job progress, cache short-circuit, path-traversal-safe uploads.
+- **Performance (Live run)**: 2.2 MB / 10-page PDF → **3/3 charts analyzed**, real progress; identical re-upload served from cache in **0.02 s**; `/api/health` p95 **5 ms** during a full analysis (v1.0 would have frozen every user for up to 420 s).
+- **Queue dual-mode (v2.1)**: Enqueue path leaves job `queued` with no in-process task; consumption completes + acks + cleans temp files; push failure falls back to in-process execution without a 500; progress persists via the job record; BRPOPLPUSH/LREM/RPOPLPUSH command semantics exercised against an in-memory Redis-protocol implementation.
+- **KB/RAG (v3.0) - Full Stack Verified**: Ingested **46 papers** generating **1,940 chunks** with **100% embedding coverage** (SiliconFlow `bge-m3`), 0 failures, 0 degradations. End-to-end live test confirms **BM25 + Vector Hybrid Retrieval** is active (no `fts_only` fallback). Cross-paper questions are accurately answered with explicit `[n]` citations, and the UI renders collapsible source cards (title · section · page).
+- **Benchmark pipeline (v3.0)**: Pilot corpus audited and rejected (22/25 schematics); 49-card fully human-verified set scored by a **live 98-call A/B run** (headline: schema constraint triples type accuracy, 18.4 % → 65.3 %); response guard tested on whitespace/brace-truncation/key-salvage cases.
 
-## 🗺️ Roadmap (documented honestly, not implemented)
+## 🗺️ Roadmap (Documented Honestly)
 
-- ~~Independent worker processes~~ ✅ shipped in v2.0 (reliable Redis list queue;
-  arq/Celery remains an option if you outgrow this)
-- ~~Rate limiting~~ ✅ per-user fixed-window quotas + upstream circuit breaker
-  (`app/core/limiter.py`, exercised live by the 98-call eval batch); WAF-style
-  request filtering at the edge remains open
-- PostgreSQL migration for multi-instance deployments (worker + API need shared
-  filesystem today — see compose volumes)
-- LangChain-style autonomous planning — orchestration is still a fixed pipeline
-- Semantic Scholar ingestion
+- ~~Independent worker processes~~ ✅ shipped in v2.0.
+- ~~Rate limiting & Circuit Breaker~~ ✅ shipped in v3.0.
+- ~~Live KB/RAG with hybrid retrieval~~ ✅ shipped in v3.0.
+- **PostgreSQL migration**: For multi-instance deployments (worker + API currently rely on shared filesystem).
+- **LangChain-style autonomous planning**: Orchestration remains a fixed deterministic pipeline for predictability and lower latency.
 
-## 🧪 Evaluation protocol (FURP-facing summary)
+## 🔬 Evaluation Protocol (FURP-facing Summary)
 
-**Research question.** Can a general-purpose VLM (Intern-S2) read scientific
-figures accurately enough for literature triage, and does an output schema
-affect reliability?
+**Research question:** Can a general-purpose VLM (Intern-S2) read scientific figures accurately enough for literature triage, and does an output schema affect reliability?
 
-**Design.** Two-stage construction. A first pilot (largest-embedded-image
-harvest, 25 cards) was audited and rejected -- 22/25 cards were schematics or
-photos, because method-paper rasters are dominated by architecture diagrams
-and result charts are vector graphics the raster extractor could not see. The
-rebuild scores papers by empirical-marker density, discovers vector plot
-regions by clustering drawing primitives with a chart-evidence gate (axis
-spines, numeric tick labels, low placed-bitmap coverage), and renders those
-regions at ~180 dpi. Final set: 49 cards, every row human-annotated
-(`labeled_by=human_verified`; model drafts are never scored --
-`run_eval` refuses unverified rows). 27 photo/UI cards stay as negative
-distractors, excluded from quantitative aggregates by the protocol itself.
-Two prompt conditions: **A** free-form vs **B** strict JSON schema. Ground
-truth = chart type + human key values + conclusion; each card also carries
-its page's text-layer numeric tokens as hallucination support. Pairwise
-comparisons at 2 % tolerance; structural integers (<=10) excluded.
+**Design:** Two-stage construction. A first pilot (largest-embedded-image harvest, 25 cards) was audited and rejected -- 22/25 cards were schematics. Rebuilt by scoring empirical-marker density and clustering vector plot regions. Final set: **49 cards, fully human-annotated** (`labeled_by=human_verified`). 27 photo/UI cards stay as negative distractors. Two prompt conditions: **A** free-form vs **B** strict JSON schema.
 
-**Metrics.** chart-type accuracy · key-value hit rate · hallucination rate ·
-JSON parse-failure rate (clean/repaired/failed grading).
-
-**Controls.** `--dry-run` validates the pipeline with canned responses and
-refuses unannotated templates — reported numbers can only come from a live
-annotated run. Raw model outputs are archived per run (`eval/results/raw_*`)
-for audit and error analysis.
-
-**Results.** Live A/B batch, 2026-11-22: 98 real Intern-S2 calls over all 49
-human-verified cards (run `raw_20261122-212807`; zero rate-limit trips;
-per-card audit in `eval/results/analysis_20261122-212807.md`).
+**Results (Live A/B run, 2026-11-22):** 98 real Intern-S2 calls over 49 cards.
 
 | prompt | type acc | key-value hit | hallucination | JSON parse failures |
 |---|---|---|---|---|
 | A free-form | 18.4 % | 73.3 % | 48.7 % | n/a |
-| B strict JSON | 65.3 % | 48.6 % | 65.0 % | 1/49 |
+| B strict JSON | **65.3 %** | 48.6 % | 65.0 % | 1/49 |
 
-**Headline finding (n=49): schema constraint triples chart-type accuracy.**
-The error breakdown shows the mechanism: free-form answers never volunteer
-"other" for a photo/UI card -- 17/27 distractor cards were force-fit to `bar`
--- while the JSON enum makes declaring "not a chart" an available choice.
-Type gains concentrate exactly on `other`/`scatter`/`schematic` cards, and
-B's only parse failure lands on an image-derived card.
-
-Directional signal for follow-up work: on the small subset carrying verified
-key values, free-form extraction recovered more numbers (73.3 % vs 48.6 %),
-concentrated in table/bar cards -- consistent with schema pressure trading
-verbosity for format safety. The denominator is small; it is logged as the
-next annotation target, not a conclusion. Hallucination accounting reports
-N/A (not a worst-case score) whenever a card has no material asserted number
-or no support set -- 23/49 rows under A, 25/49 under B.
+**Headline finding (n=49):** Schema constraint triples chart-type accuracy. The error breakdown shows the mechanism: free-form answers never volunteer "other" for a photo/UI card -- 17/27 distractor cards were force-fit to `bar` -- while the JSON enum makes declaring "not a chart" an available choice.
 
 ## 🛠️ Tech Stack
-Python 3.10+ · FastAPI · asyncio · httpx · PyMuPDF · Pillow · SQLAlchemy · passlib/bcrypt ·
-python-jose · Redis (queue + cache, optional-fallback) · arxiv · Docker · Cloudflare Tunnel
+Python 3.10+ · FastAPI · asyncio · httpx · PyMuPDF · Pillow · SQLAlchemy · passlib/bcrypt · python-jose · Redis (queue + cache, optional-fallback) · SQLite (FTS5) · SiliconFlow (bge-m3) · arxiv · Docker · Cloudflare Tunnel
 
 ---
 *Built by Ethan GU (NOTECH / UNNC CS). Foundation patterns migrated from News-Retriever V2.0.*

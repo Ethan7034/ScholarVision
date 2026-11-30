@@ -12,7 +12,6 @@ if __name__ == "__main__":
     
     print("Analyzing chart with VLM (Fallback enabled)...")
     
-    # 注意这里！调用的时候传两个参数：图片路径 和 提示词
     result = analyze_chart(test_image, test_prompt)
     
     print("\n=== Final VLM Result ===")

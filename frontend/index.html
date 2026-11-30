@@ -316,7 +316,7 @@
             const res = await _rawFetch(input, init);
             const modal = document.getElementById('auth-modal');
             if (res.status === 401 && modal.classList.contains('hidden')) {
-                openAuthModal('需要登录后才能继续');
+                openAuthModal('Log in to continue!');
             }
             return res;
         };
@@ -339,7 +339,7 @@
             const params = new URLSearchParams(location.search);
             if (params.get('auth') === 'required') {
                 window.__authNext = params.get('next') || '/';
-                openAuthModal('请先登录以访问该页面');
+                openAuthModal('Please log in!');
                 history.replaceState({}, '', '/');
             }
             await refreshAuthBadge();
@@ -608,7 +608,7 @@
             try {
                 const res = await fetch(`/api/search?keyword=${encodeURIComponent(query)}`);
                 if (!res.ok) {
-                    resultsDiv.innerHTML = `<div class="text-red-400 font-mono">${res.status === 401 ? '请先登录' : '搜索失败'}</div>`;
+                    resultsDiv.innerHTML = `<div class="text-red-400 font-mono">${res.status === 401 ? 'Please LOG IN first!' : 'Failed to search!'}</div>`;
                     return;
                 }
                 const data = await res.json();
